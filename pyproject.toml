@@ -1,0 +1,15 @@
+[project]
+name = "rq-lab"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.0.3",
+    "django-htmx>=1.27",
+    "django-tasks-local",
+    "django-rq>=2.10",
+    "django-redis>=5.4",
+    "celery[redis]>=5.4",
+    "flower>=2.0",
+]

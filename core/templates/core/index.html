@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Сообщения и email</title>
+    <script src="https://unpkg.com/htmx.org@2"></script>
+</head>
+<body>
+    <h1>Рассылка по email</h1>
+
+    <form hx-post="{% url 'index' %}" hx-target="#email-list" hx-swap="innerHTML" hx-trigger="submit">
+        {% csrf_token %}
+        <textarea name="message" placeholder="Сообщение" rows="4" cols="50"></textarea>
+        <textarea name="email" placeholder="Email (по одному на строку)" rows="6" cols="50"></textarea>
+        <p>
+            <label><input type="radio" name="queue" value="high"> Высокий приоритет</label>
+            <label><input type="radio" name="queue" value="low" checked> Низкий приоритет</label>
+        </p>
+        <button type="submit">Отправить</button>
+    </form>
+
+    <h2>Список email</h2>
+    <div id="email-list">
+        {% include "core/partials/email_list.html" %}
+    </div>
+</body>
+</html>

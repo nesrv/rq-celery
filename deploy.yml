@@ -1,0 +1,36 @@
+# DEPLOY_SERVER - alekseeva.h1n.ru
+
+name: Deploy
+on:
+  push:
+    branches: [master]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to server via SSH
+        env:
+          DEPLOY_SERVER: 
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+         
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/deploy_key root@$DEPLOY_SERVER "bash -s" << REMOTEEOF
+          export PGPASSWORD='$DB_PASSWORD'
+          export PATH="/root/.local/bin:\$PATH"
+          cd ~/NeuroEGE
+          git pull origin master
+          source .venv/bin/activate
+          uv pip install -r requirements.txt
+          sudo systemctl stop neuroege
+      
+          python manage.py migrate
+          python manage.py collectstatic --noinput
+          mkdir -p ~/NeuroEGE/media
+          echo "Media dir preserved: \$(ls ~/NeuroEGE/media/ 2>/dev/null | wc -l) items"
+          sudo systemctl start neuroege
+          echo "Deploy done"
+          REMOTEEOF

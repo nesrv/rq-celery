@@ -1,0 +1,13 @@
+{% if success_message %}<p>{{ success_message }}</p>{% endif %}
+{% if job_id %}
+<div hx-get="{% url 'status' job_id %}" hx-trigger="load, every 1s" hx-swap="outerHTML">
+    <p>Отправка...</p>
+</div>
+{% endif %}
+<ul>
+    {% for email in emails %}
+    <li>{{ email }}</li>
+    {% empty %}
+    <li>Пока пусто</li>
+    {% endfor %}
+</ul>

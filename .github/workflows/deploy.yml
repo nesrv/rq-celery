@@ -1,0 +1,41 @@
+# Деплой на VPS (alekseeva.h1n.ru).
+# Secrets: SSH_PRIVATE_KEY (обязательно)
+# Secrets (опционально): DB_PASSWORD — если на сервере PostgreSQL
+# Путь на сервере и systemd: поправьте DEPLOY_PATH / сервисы под свою настройку
+
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_SERVER: alekseeva.h1n.ru
+      DEPLOY_PATH: /root/RQ
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+    steps:
+      - name: Deploy to server via SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/deploy_key root@$DEPLOY_SERVER "bash -s" << REMOTEEOF
+          export PGPASSWORD="$DB_PASSWORD"
+          export PATH="/root/.local/bin:\$PATH"
+          cd $DEPLOY_PATH
+          git pull origin master
+          uv sync
+          source .venv/bin/activate
+          sudo systemctl stop rq-lab 2>/dev/null || true
+          python manage.py migrate --noinput
+          python manage.py collectstatic --noinput
+          mkdir -p $DEPLOY_PATH/media
+          echo "Media dir preserved: \$(ls $DEPLOY_PATH/media/ 2>/dev/null | wc -l) items"
+          sudo systemctl start rq-lab
+          sudo systemctl restart rq-lab-celery 2>/dev/null || true
+          echo "Deploy done"
+          REMOTEEOF

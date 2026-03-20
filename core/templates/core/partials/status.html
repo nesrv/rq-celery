@@ -1,0 +1,7 @@
+{% if done %}
+<p>Готово: {{ total }} писем</p>
+{% else %}
+<div hx-get="{% url 'status' job_id %}" hx-trigger="every 1s" hx-swap="outerHTML">
+    <p>{% if total %}Отправлено {{ sent }} из {{ total }}{% else %}Отправка...{% endif %}</p>
+</div>
+{% endif %}
